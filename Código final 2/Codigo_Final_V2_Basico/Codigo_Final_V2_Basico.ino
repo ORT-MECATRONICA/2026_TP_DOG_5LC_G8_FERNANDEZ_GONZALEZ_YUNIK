@@ -167,7 +167,7 @@ volatile int timerLDR = 0;
 volatile int timerGas = 0;
 volatile int timerOpto = 0;
 
-volatile int timerPulsador = 0;
+
 volatile int timerDisplay = 0;
 volatile int timerRelay = 0;
 
@@ -852,7 +852,7 @@ void pulsadores() {
 void relay() {
 
   if (timerRelay >= 1000) {
-    if (digitalWrite(RELAY_PIN) == LOW) {
+    if (digitalRead(RELAY_PIN) == LOW) {
       digitalWrite(RELAY_PIN, HIGH);
 
     } else {
@@ -1091,7 +1091,7 @@ void IRAM_ATTR onTimer() {
   timerGas += 1;
   timerOpto += 1;
 
-  timerPulsador += 1;
+
   timerRelay += 1;
   timerDisplay += 1;
   timerBoton1 += 1;
