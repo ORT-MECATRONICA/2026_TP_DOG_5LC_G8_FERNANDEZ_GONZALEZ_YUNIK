@@ -673,21 +673,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Temp: " + String(umbralTemperatura));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_PRESION;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_CORRIENTE;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralTemperatura < 80) { umbralTemperatura++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralTemperatura > -40) { umbralTemperatura--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
     case VALOR_PRESION:
@@ -696,21 +693,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Pa: " + String(umbralPresion));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_LUZ;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_TEMP;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralPresion < 110000) { umbralPresion = umbralPresion + 1000; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralPresion > 30000) { umbralPresion = umbralPresion - 1000; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -720,21 +714,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Luz: " + String(umbralLuz));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_GAS;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_PRESION;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralLuz < 100) { umbralLuz++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralLuz > 0) { umbralLuz--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -744,21 +735,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Gas: " + String(umbralGas));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_CORRIENTE;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_LUZ;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralGas < 100) { umbralGas++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralGas > 0) { umbralGas--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -768,21 +756,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Corriente: " + String(umbralCorriente));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_TEMP;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_GAS;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralCorriente < 3200) { umbralCorriente = umbralCorriente + 100; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralCorriente > 0) { umbralCorriente = umbralCorriente - 100; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
   }
@@ -893,7 +878,7 @@ void pulsadores() {
 void relay() {
 
   if (timerRelay >= 1000) {
-    if (RELAY_PIN == LOW) {
+    if (digitalRead(RELAY_PIN) == LOW) {
       digitalWrite(RELAY_PIN, HIGH);
       //Serial.println("Relay HIGH");
     } else {

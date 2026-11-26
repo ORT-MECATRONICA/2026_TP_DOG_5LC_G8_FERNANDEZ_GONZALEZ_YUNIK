@@ -1,15 +1,7 @@
 // ST - TP DOG - Grupo 8 - Santiago Fernández, Paulina Gonzalez y Avner Yunik
 // Provisional para mqtt basico
 /*
-  Código de prueba integrador de sensores y módulos. Incluirá
-    • LCD 16x2
-    • MQ FLYING FISH
-    • BMP 280
-    • INA 219 DC
-    • ENTRADA OPTOCOPLADA PC817C
-    • RADAR HLK LD2410C
-    • RELÉ
-    • LDR
+Código final TP Dog
 */
 
 // Librerías
@@ -174,7 +166,7 @@ volatile int timerINA219 = 0;
 volatile int timerLDR = 0;
 volatile int timerGas = 0;
 volatile int timerOpto = 0;
-volatile int timerRadar = 0;
+
 volatile int timerPulsador = 0;
 volatile int timerDisplay = 0;
 volatile int timerRelay = 0;
@@ -359,7 +351,7 @@ void setup() {
 void loop() {
 
   // Lectura de actuadores.
-
+  debugMQ();
   BMP = lecturaBMP();
   temperatura = BMP.temperatura;
   presion = BMP.presion;
@@ -397,6 +389,7 @@ datosBMP lecturaBMP() {
     timerBMP = 0;
     return bmpPack;
   }
+  return BMP;  // devolver la lectura anterior
 }
 
 // corriente
@@ -410,6 +403,7 @@ float lecturaINA219() {
     timerINA219 = 0;
     return valorCorriente;
   }
+  return corriente;  // devolver valor anterior
 }
 
 // ldr
@@ -426,6 +420,7 @@ float lecturaLDR() {
     timerLDR = 0;
     return mapeoLecturaLDR;
   }
+  return valorLuz;  // devolver valor anterior
 }
 
 // gas
@@ -439,6 +434,7 @@ float lecturaGas() {
     timerGas = 0;
     return mapeoLecturaGas;
   }
+  return valorGas;  // devolver valor anterior
 }
 
 // opto
@@ -452,21 +448,19 @@ bool lecturaOpto() {
     timerOpto = 0;
     return estado;
   }
+  return opto;
 }
 
 // radar
 bool lecturaRadar() {
 
-  if (timerRadar >= TIEMPO_LECTURA_RADAR) {
-    radar.read();
-    if (radar.isConnected()) {
-      static uint32_t ultimoEnvio = 0;
+  radar.read();
 
-      bool boolRadar = radar.presenceDetected();
-      timerRadar = 0;
-      return boolRadar;
-    }
+  if (radar.isConnected()) {
+    presencia = radar.presenceDetected();
   }
+
+  return presencia;
 }
 
 void display() {
@@ -653,21 +647,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Temp: " + String(umbralTemperatura));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_PRESION;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_CORRIENTE;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralTemperatura < 80) { umbralTemperatura++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralTemperatura > -40) { umbralTemperatura--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
     case VALOR_PRESION:
@@ -676,21 +667,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Pa: " + String(umbralPresion));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_LUZ;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_TEMP;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralPresion < 110000) { umbralPresion = umbralPresion + 1000; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralPresion > 30000) { umbralPresion = umbralPresion - 1000; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -700,21 +688,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Luz: " + String(umbralLuz));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_GAS;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_PRESION;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralLuz < 100) { umbralLuz++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralLuz > 0) { umbralLuz--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -724,21 +709,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Gas: " + String(umbralGas));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_CORRIENTE;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_LUZ;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralGas < 100) { umbralGas++; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralGas > 0) { umbralGas--; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
 
@@ -748,21 +730,18 @@ void display() {
       lcd.setCursor(0, 0);
       lcd.print("Corriente: " + String(umbralCorriente));
 
-      if (pulsacionBoton1) {
+      if (pulsacionBoton5) {
         pantalla = VALOR_TEMP;
-        pulsacionBoton1 = false;
-      } else if (pulsacionBoton2) {
-        pantalla = VALOR_GAS;
-        pulsacionBoton2 = false;
+        pulsacionBoton5 = false;
       } else if (pulsacionBoton3) {
         pantalla = INIT;
         pulsacionBoton3 = false;
-      } else if (pulsacionBoton4) {
+      } else if (pulsacionBoton1) {
         if (umbralCorriente < 3200) { umbralCorriente = umbralCorriente + 100; }
-        pulsacionBoton4 = false;
-      } else if (pulsacionBoton5) {
+        pulsacionBoton1 = false;
+      } else if (pulsacionBoton2) {
         if (umbralCorriente > 0) { umbralCorriente = umbralCorriente - 100; }
-        pulsacionBoton5 = false;
+        pulsacionBoton2 = false;
       }
       break;
   }
@@ -888,11 +867,11 @@ void relay() {
 void leds() {
   if (temperatura >= umbralTemperatura || presion >= umbralPresion || valorLuz >= umbralLuz || valorGas >= umbralGas || corriente >= umbralCorriente) {
     digitalWrite(LED_PIN_1, HIGH);
-    Serial.println("Emergencia");
+    //Serial.println("Emergencia");
     emergencia = 1;
   } else {
     digitalWrite(LED_PIN_1, LOW);
-    Serial.println("no hay emergencia");
+    //Serial.println("no hay emergencia");
     emergencia = 0;
   }
 }
@@ -920,7 +899,7 @@ void setupmqtt() {
 void connectToWifi() {
 
   WiFi.begin(ssid, password);
- // digitalWrite(LED_PIN_2, HIGH);
+  // digitalWrite(LED_PIN_2, HIGH);
 }  ///////////////////////////////////////////////////
 void connectToMqtt() {
 
@@ -937,9 +916,9 @@ void WiFiEvent(WiFiEvent_t event) {
       connectToMqtt();
       break;
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
-      Serial.println("WiFi lost connection");
-        
-      xTimerStop(mqttReconnectTimer, 0);  // ensure we don't reconnect to MQTT while reconnecting to Wi-Fi
+      Serial.println("WiFi lost connection because of");
+   
+      xTimerStop(mqttReconnectTimer, 0);  
       xTimerStart(wifiReconnectTimer, 0);
       break;
 
@@ -961,7 +940,7 @@ void onMqttConnect(bool sessionPresent) {
 
 ////////////////NO TOCAR FUNCIONES MQTT///////////////////////////////////
 void onMqttDisconnect(AsyncMqttClientDisconnectReason reason) {
-    Serial.printf("MQTT disconnected. Reason: %d\n", (int)reason);
+  Serial.printf("MQTT disconnected. Reason: %d\n", (int)reason);
 
   if (WiFi.isConnected()) {
     xTimerStart(mqttReconnectTimer, 0);
@@ -1093,6 +1072,16 @@ void wifiTimerCallback(TimerHandle_t xTimer) {
   connectToWifi();
 }
 
+void debugMQ() {
+  static unsigned long lastRead = 0;
+
+  if (millis() - lastRead >= 500) {
+    lastRead = millis();
+
+    Serial.print("MQ ADC: ");
+    Serial.println(analogRead(GAS_PIN));
+  }
+}
 
 void IRAM_ATTR onTimer() {
 
@@ -1101,7 +1090,7 @@ void IRAM_ATTR onTimer() {
   timerLDR += 1;
   timerGas += 1;
   timerOpto += 1;
-  timerRadar += 1;
+
   timerPulsador += 1;
   timerRelay += 1;
   timerDisplay += 1;
