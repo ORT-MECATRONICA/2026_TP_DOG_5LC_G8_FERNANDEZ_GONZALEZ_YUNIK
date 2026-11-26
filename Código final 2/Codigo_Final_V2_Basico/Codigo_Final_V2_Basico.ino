@@ -852,7 +852,7 @@ void pulsadores() {
 void relay() {
 
   if (timerRelay >= 1000) {
-    if (RELAY_PIN == LOW) {
+    if (digitalWrite(RELAY_PIN) == LOW) {
       digitalWrite(RELAY_PIN, HIGH);
 
     } else {
