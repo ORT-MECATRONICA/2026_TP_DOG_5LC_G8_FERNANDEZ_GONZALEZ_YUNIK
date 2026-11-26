@@ -157,7 +157,7 @@ float valorGas = 0;
 
 // UMBRALES
 float umbralTemperatura = 25;
-float umbralPresion = 1000;
+float umbralPresion = 30000;
 float umbralLuz = 100;
 float umbralGas = 100;
 float umbralCorriente = 1000;  //mA
