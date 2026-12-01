@@ -83,8 +83,8 @@ Swapped places between PIN1 and PIN2 with PIN4 and PIN5
 
 // Configuración de pines UART2 en ESP32
 // LD2410C,
-#define RXD2 16
-#define TXD2 17
+#define RXD2 17
+#define TXD2 16
 
 // estados pantalla
 enum estadosDisplay {
@@ -270,7 +270,7 @@ estructura aux2;
 // Función Setup
 void setup() {
 
-  Serial.end();  // ya que usa gpio1 como input
+  //Serial.end();  // ya que usa gpio1 como input
   WiFi.begin(ssid, password);
   timerMQTTConfig = millis();
 
@@ -287,6 +287,7 @@ void setup() {
 
   // Configuración pines
   pinMode(GAS_PIN, INPUT);
+  analogReadResolution(12);
   pinMode(LDR_PIN, INPUT);
   pinMode(OPTO_PIN, INPUT);
 
@@ -417,6 +418,7 @@ datosBMP lecturaBMP() {
     timerBMP = 0;
     return bmpPack;
   }
+  return BMP;  // devolver la lectura anterior
 }
 
 // corriente
@@ -430,6 +432,7 @@ float lecturaINA219() {
     timerINA219 = 0;
     return valorCorriente;
   }
+  return corriente;  // devolver valor anterior
 }
 
 // ldr
@@ -446,19 +449,23 @@ float lecturaLDR() {
     timerLDR = 0;
     return mapeoLecturaLDR;
   }
+  return valorLuz;  // devolver valor anterior
 }
+
 
 // gas
 float lecturaGas() {
   if (timerGas >= TIEMPO_LECTURA_MQ) {
 
-    float lecturaGas = analogRead(GAS_PIN);
+    int lecturaGas = analogRead(GAS_PIN);
+    //Serial.println(lecturaGas);
     float mapeoLecturaGas = map(lecturaGas, 0, 4095, 0, 100);
 
 
     timerGas = 0;
     return mapeoLecturaGas;
   }
+  return valorGas;  // devolver valor anterior
 }
 
 // opto
@@ -472,21 +479,21 @@ bool lecturaOpto() {
     timerOpto = 0;
     return estado;
   }
+  return opto;
 }
 
 // radar
 bool lecturaRadar() {
 
-  if (timerRadar >= TIEMPO_LECTURA_RADAR) {
-    radar.read();
-    if (radar.isConnected()) {
-      static uint32_t ultimoEnvio = 0;
+  radar.read();
 
-      bool boolRadar = radar.presenceDetected();
-      timerRadar = 0;
-      return boolRadar;
-    }
+  if (radar.isConnected()) {
+    presencia = radar.presenceDetected();
+  } else {
+    presencia = false; // si está desconectado devuelve false
   }
+
+  return presencia;
 }
 
 void display() {

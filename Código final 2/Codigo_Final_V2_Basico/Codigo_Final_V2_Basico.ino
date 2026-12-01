@@ -77,8 +77,8 @@ Swapped places between PIN1 and PIN2 with PIN4 and PIN5
 
 // Configuración de pines UART2 en ESP32
 // LD2410C,
-#define RXD2 16
-#define TXD2 17
+#define RXD2 17
+#define TXD2 16
 
 // estados pantalla
 enum estadosDisplay {
