@@ -320,7 +320,7 @@ void setup() {
   lcd.setCursor(0, 0);
   lcd.print("TP DOG G8 5LC");
   lcd.setCursor(0, 1);
-  lcd.print("Codigo Integrado");
+  lcd.print("Codigo Final");
 
   // establecer radar
   Serial2.begin(256000, SERIAL_8N1, RXD2, TXD2);
